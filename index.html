@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashReward - Earn Money</title>
+    
+    <script src='//libtl.com/sdk.js' data-zone='10379432' data-sdk='show_10379432'></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Styles & Glassmorphism Theme */
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #0f172a; 
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: #ffffff; 
+            min-height: 100vh;
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s;
+        }
+        .glass-card:active { transform: scale(0.98); }
+
+        /* Gradients */
+        .text-gradient {
+            background: linear-gradient(to right, #c084fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover { box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5); transform: translateY(-1px); }
+        .btn-primary:active { transform: scale(0.95); }
+
+        .input-field {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: border-color 0.3s;
+        }
+        .input-field:focus { border-color: #8b5cf6; outline: none; }
+
+        /* Utilities */
+        .main-page { display: none; width: 100%; }
+        .main-page.active { display: flex; animation: fadeIn 0.4s ease-out; }
+        .sub-page { display: none; }
+        .sub-page.active { display: block; animation: slideUp 0.3s ease-out; }
+        
+        .nav-icon { transition: all 0.3s; color: #94a3b8; }
+        .nav-link.active .nav-icon { color: #c084fc; transform: translateY(-2px); }
+        .nav-link.active span { color: #c084fc; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    </style>
+</head>
+<body class="max-w-md mx-auto relative overflow-x-hidden">
+
+    <div id="loader" class="hidden fixed inset-0 bg-[#0f172a] z-[100] flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+        <p class="text-gray-400 text-sm animate-pulse">Loading...</p>
+    </div>
+
+    <div id="auth-section" class="min-h-screen p-6 flex-col justify-center items-center main-page">
+        <div class="mb-8 text-center">
+            <div class="w-16 h-16 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+            </div>
+            <h1 class="text-4xl font-bold mb-2 tracking-tight text-white">CashReward</h1>
+            <p class="text-slate-400">Start earning rewards today</p>
+        </div>
+
+        <div class="w-full glass p-6 rounded-2xl shadow-2xl">
+            <div id="login-view">
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1">Email Address</label>
+                        <input id="login-email" type="email" placeholder="name@example.com" class="w-full p-3 rounded-xl input-field mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1">Password</label>
+                        <input id="login-password" type="password" placeholder="••••••••" class="w-full p-3 rounded-xl input-field mt-1">
+                    </div>
+                    <button id="login-btn" class="w-full p-3 rounded-xl btn-primary font-bold text-white mt-2">Log In</button>
+                </div>
+                <div class="mt-6 text-center">
+                    <p class="text-gray-400 text-sm">New user? <a href="#" id="show-signup" class="text-purple-400 hover:text-purple-300 font-semibold transition">Create Account</a></p>
+                </div>
+            </div>
+
+            <div id="signup-view" class="hidden">
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1">Full Name</label>
+                        <input id="signup-name" type="text" placeholder="John Doe" class="w-full p-3 rounded-xl input-field mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1">Email Address</label>
+                        <input id="signup-email" type="email" placeholder="name@example.com" class="w-full p-3 rounded-xl input-field mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1">Password</label>
+                        <input id="signup-password" type="password" placeholder="••••••••" class="w-full p-3 rounded-xl input-field mt-1">
+                    </div>
+                    <button id="signup-btn" class="w-full p-3 rounded-xl btn-primary font-bold text-white mt-2">Sign Up</button>
+                </div>
+                <div class="mt-6 text-center">
+                    <p class="text-gray-400 text-sm">Already have an account? <a href="#" id="show-login" class="text-purple-400 hover:text-purple-300 font-semibold transition">Log In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="min-h-screen flex-col main-page bg-transparent">
+        
+        <header class="flex items-center justify-between px-6 py-4 sticky top-0 z-40 glass border-b-0">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="font-bold text-lg tracking-wide">CashReward</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div id="notification-bell" class="relative cursor-pointer hover:bg-white/10 p-2 rounded-full transition">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-300"></i>
+                    <div id="notification-dot" class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full hidden"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow pb-24 px-4 pt-4"> 
+            
+            <div id="home-page" class="space-y-6 sub-page">
+                <div class="rounded-2xl p-6 bg-gradient-to-r from-violet-600 to-indigo-600 shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white opacity-10 rounded-full blur-xl"></div>
+                    <div class="relative z-10 flex justify-between items-end">
+                        <div>
+                            <p class="text-indigo-100 text-sm font-medium mb-1">Total Balance</p>
+                            <h2 class="text-4xl font-bold text-white tracking-tight flex items-baseline gap-1">
+                                <span id="coin-balance">0</span>
+                                <span class="text-lg font-normal opacity-80">Coins</span>
+                            </h2>
+                        </div>
+                        <button id="home-withdraw-btn" class="bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
+                            Withdraw
+                        </button>
+                    </div>
+                </div>
+
+                <section>
+                    <div class="flex justify-between items-center mb-4 px-1">
+                        <h2 class="text-lg font-semibold text-gray-100">Daily Tasks</h2>
+                        <div class="bg-gray-800/80 px-3 py-1 rounded-full border border-gray-700">
+                            <p class="text-xs text-gray-400">Limit: <span id="ads-left-count" class="text-purple-400 font-bold">...</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400">
+                                    <i data-lucide="play-circle" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-200">Watch Ad</h3>
+                                    <p class="text-xs text-gray-500">Rewarded Video</p>
+                                </div>
+                            </div>
+                            <button class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition shadow-lg shadow-orange-500/20" onclick="window.claimReward('interstitial')">Claim</button>
+                        </div>
+
+                        <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                    <i data-lucide="mouse-pointer-2" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-200">Click Ad</h3>
+                                    <p class="text-xs text-gray-500">Popup Reward</p>
+                                </div>
+                            </div>
+                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition shadow-lg shadow-blue-600/20" onclick="window.claimReward('popup')">Claim</button>
+                        </div>
+
+                         <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                    <i data-lucide="monitor-play" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-200">In-App Video</h3>
+                                    <p class="text-xs text-gray-500">High Reward</p>
+                                </div>
+                            </div>
+                            <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition shadow-lg shadow-emerald-600/20" onclick="window.claimReward('inApp')">Start</button>
+                        </div>
+
+                        <div class="glass-card p-4 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400">
+                                    <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-200">Mini Game</h3>
+                                    <p class="text-xs text-gray-500">Play & Earn</p>
+                                </div>
+                            </div>
+                            <button class="bg-pink-600 hover:bg-pink-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition shadow-lg shadow-pink-600/20" onclick="window.claimReward('miniApp')">Play</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="wallet-page" class="space-y-6 sub-page">
+                <div class="text-center mb-6">
+                     <h2 class="text-2xl font-bold">My Wallet</h2>
+                     <p class="text-gray-400 text-sm">Manage your earnings</p>
+                </div>
+
+                <div class="glass p-6 rounded-2xl border border-gray-700">
+                    <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-lg mb-4 border border-gray-700">
+                        <span class="text-gray-400 text-sm">Current Balance:</span>
+                        <span class="text-white font-bold"><span id="wallet-coin-balance">0</span> Coins</span>
+                    </div>
+
+                    <div class="space-y-3">
+                         <div>
+                            <label class="text-xs text-gray-400 ml-1">Amount (Coins)</label>
+                            <input id="withdraw-amount" type="number" placeholder="Min 5000" class="w-full p-3 rounded-xl input-field mt-1">
+                            <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                                <span id="coin-value-info">Rate: ...</span>
+                                <span id="min-withdrawal-info">Min: ...</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-xs text-gray-400 ml-1">Payment Method</label>
+                            <div class="relative">
+                                <select id="withdraw-method" class="w-full p-3 rounded-xl input-field mt-1 appearance-none cursor-pointer bg-slate-900">
+                                    <option value="" disabled selected>Select Method</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="absolute right-3 top-4 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+                        </div>
+                        
+                        <div id="payment-details-container"></div>
+                        
+                        <button id="withdraw-btn" class="w-full p-3 rounded-xl btn-primary font-bold text-white mt-4 shadow-lg">Request Withdrawal</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-3 pl-1 text-gray-300">Transaction History</h3>
+                    <div id="withdrawal-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div id="refer-page" class="space-y-6 sub-page">
+                 <div class="text-center">
+                    <div class="w-20 h-20 bg-gradient-to-tr from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl shadow-purple-500/20">
+                        <i data-lucide="users" class="w-10 h-10 text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">Refer & Earn</h2>
+                    <p class="text-gray-400 text-sm mt-1">Invite friends and get bonus coins!</p>
+                 </div>
+
+                 <div class="glass p-6 rounded-2xl text-center border border-gray-700 relative overflow-hidden">
+                     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+                     <p class="text-gray-400 mb-4 text-sm uppercase tracking-wider">Your Referral Code</p>
+                     <div class="bg-slate-900 border border-gray-700 p-4 rounded-xl flex items-center justify-between mb-6 gap-2">
+                         <span id="referral-code" class="text-2xl font-mono font-bold tracking-widest text-purple-400 mx-auto select-all">...</span>
+                         <button id="copy-code-btn" class="p-2 hover:bg-gray-800 rounded-lg transition text-gray-400 hover:text-white"><i data-lucide="copy" class="w-5 h-5"></i></button>
+                     </div>
+                     <button id="share-btn" class="w-full p-3 rounded-xl btn-primary font-bold flex items-center justify-center gap-2">
+                        <i data-lucide="share-2" class="w-4 h-4"></i> Share Now
+                     </button>
+                 </div>
+                 
+                 <div class="glass p-5 rounded-2xl border border-gray-700">
+                    <h3 class="font-semibold mb-3 text-center text-sm text-gray-300">Enter Friend's Code</h3>
+                    <div class="flex gap-2">
+                        <input id="enter-referral-code" type="text" placeholder="CODE123" class="flex-1 p-3 rounded-xl input-field uppercase font-mono text-center">
+                        <button id="apply-referral-btn" class="p-3 px-6 rounded-xl border border-purple-500 text-purple-400 font-bold hover:bg-purple-500 hover:text-white transition">Apply</button>
+                    </div>
+                 </div>
+            </div>
+
+            <div id="profile-page" class="space-y-6 sub-page">
+                <div class="flex flex-col items-center glass p-8 rounded-3xl border border-gray-700 shadow-xl mt-4">
+                    <div class="relative mb-4">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-3xl font-bold text-white border-4 border-slate-800 shadow-lg">
+                            <span id="profile-initial">?</span>
+                        </div>
+                        <div class="absolute bottom-0 right-0 w-6 h-6 bg-green-500 rounded-full border-2 border-slate-800"></div>
+                    </div>
+                    
+                    <h2 id="profile-name" class="text-2xl font-bold text-white">Loading...</h2>
+                    <p id="profile-email" class="text-gray-400 text-sm mb-4">...</p>
+                    
+                    <div class="bg-slate-800/60 px-4 py-1.5 rounded-full border border-slate-700">
+                        <span class="text-xs text-gray-400 font-mono">UID: <span id="profile-uid">...</span></span>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <button class="w-full p-4 rounded-xl glass-card flex items-center justify-between group" onclick="window.navigateTo('notifications-page')">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400"><i data-lucide="bell" class="w-5 h-5"></i></div>
+                            <span class="font-medium">Notifications</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500 group-hover:translate-x-1 transition"></i>
+                    </button>
+                    
+                     <button class="w-full p-4 rounded-xl glass-card flex items-center justify-between group" onclick="window.open('mailto:support@cashreward.com')">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-green-500/10 rounded-lg text-green-400"><i data-lucide="help-circle" class="w-5 h-5"></i></div>
+                            <span class="font-medium">Support</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500 group-hover:translate-x-1 transition"></i>
+                    </button>
+                </div>
+
+                <button id="logout-btn" class="w-full mt-4 p-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 font-bold transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                </button>
+            </div>
+            
+            <div id="notifications-page" class="space-y-4 sub-page">
+                <div class="flex items-center gap-2 mb-4">
+                     <button onclick="window.navigateTo('home-page')" class="p-2 rounded-full hover:bg-slate-800"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                     <h2 class="text-xl font-bold">Notifications</h2>
+                </div>
+                <div id="notifications-list" class="space-y-3"></div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto grid grid-cols-4 items-center text-center py-2 glass border-t border-gray-700/50 z-50 rounded-t-2xl backdrop-blur-xl">
+            <a href="#" class="nav-link py-3 active" data-page="home-page">
+                <i data-lucide="home" class="mx-auto w-6 h-6 nav-icon"></i>
+                <span class="text-[10px] font-medium mt-1 block">Home</span>
+            </a>
+            <a href="#" class="nav-link py-3" data-page="wallet-page">
+                <i data-lucide="wallet" class="mx-auto w-6 h-6 nav-icon"></i>
+                <span class="text-[10px] font-medium mt-1 block">Wallet</span>
+            </a>
+            <a href="#" class="nav-link py-3" data-page="refer-page">
+                <i data-lucide="gift" class="mx-auto w-6 h-6 nav-icon"></i>
+                <span class="text-[10px] font-medium mt-1 block">Refer</span>
+            </a>
+            <a href="#" class="nav-link py-3" data-page="profile-page">
+                <i data-lucide="user" class="mx-auto w-6 h-6 nav-icon"></i>
+                <span class="text-[10px] font-medium mt-1 block">Profile</span>
+            </a>
+        </nav>
+    </div>
+    
+    <div id="custom-alert" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-6 backdrop-blur-sm transition-opacity">
+        <div class="glass bg-[#1e293b] border border-gray-700 rounded-2xl p-6 w-full max-w-sm text-center shadow-2xl transform transition-all scale-100">
+            <div class="w-16 h-16 bg-gradient-to-tr from-purple-500 to-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-purple-500/30">
+                <i data-lucide="info" class="w-8 h-8 text-white"></i>
+            </div>
+            <p id="alert-message" class="text-lg font-medium text-white mb-6"></p>
+            <button id="alert-ok-btn" class="btn-primary w-full py-3 rounded-xl font-bold text-white shadow-lg">Okay, Got it</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase Config (Note: In production, secure this)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCUEilPyXxLlPeBAQFkb_tqvDlNp8Xy3E8",
+            authDomain: "inkam-cfaae.firebaseapp.com",
+            databaseURL: "https://inkam-cfaae-default-rtdb.firebaseio.com",
+            projectId: "inkam-cfaae",
+            storageBucket: "inkam-cfaae.firebasestorage.app",
+            messagingSenderId: "835667464186",
+            appId: "1:835667464186:web:2803f94d81f1054ec99e43"
+        };
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let userData = null;
+        let appConfig = {};
+
+        const loader = document.getElementById('loader');
+        const coinBalanceEl = document.getElementById('coin-balance');
+        const walletCoinBalanceEl = document.getElementById('wallet-coin-balance');
+        const notificationDot = document.getElementById('notification-dot');
+        const withdrawMethodSelect = document.getElementById('withdraw-method');
+
+        // Init Icons
+        if (window.lucide) window.lucide.createIcons();
+        
+        setupEventListeners();
+        showMainPage('auth-section'); // Default
+        
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                toggleLoader(true);
+                currentUser = user;
+                try {
+                    await fetchUserData();
+                    if (userData?.isBlocked) {
+                        showAlert("Account blocked. Contact support.");
+                        await signOut(auth);
+                        toggleLoader(false);
+                        return;
+                    }
+                    await fetchAppConfig();
+                    updateUI();
+                    await checkNewNotifications();
+                    showMainPage('app-container');
+                    
+                    if(!document.querySelector('.sub-page.active')) navigateTo('home-page');
+                } catch (err) {
+                    console.error("Auth Init Error:", err);
+                    showAlert("Connection error. Please refresh.");
+                } finally {
+                    toggleLoader(false);
+                }
+            } else {
+                currentUser = null;
+                userData = null;
+                showMainPage('auth-section');
+                toggleLoader(false);
+            }
+        });
+
+        async function fetchUserData() {
+            if (!currentUser) return;
+            const userRef = doc(db, "users", currentUser.uid);
+            const userSnap = await getDoc(userRef);
+            
+            if (userSnap.exists()) {
+                userData = userSnap.data();
+            } else {
+                const ownReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                const defaultData = {
+                    uid: currentUser.uid, 
+                    name: currentUser.displayName || currentUser.email.split('@')[0], 
+                    email: currentUser.email,
+                    balance: 50, 
+                    referralCode: ownReferralCode, 
+                    referredBy: null,
+                    lastNotificationCheck: serverTimestamp(),
+                    createdAt: serverTimestamp(),
+                    dailyAdCount: 0, 
+                    lastAdWatchDate: new Date().toISOString().split('T')[0], 
+                    isBlocked: false
+                };
+                await setDoc(userRef, defaultData);
+                userData = defaultData;
+            }
+        }
+
+        async function fetchAppConfig() {
+            try {
+                const configSnap = await getDoc(doc(db, "config", "main"));
+                appConfig = configSnap.exists() ? configSnap.data() : { 
+                    minWithdrawal: 5000, 
+                    paymentMethods: ["Bkash", "Nagad", "Rocket", "Upay"], 
+                    dailyAdLimit: 15, 
+                    coinValueCoins: 1000, 
+                    coinValueInr: 10 
+                };
+            } catch (e) { appConfig = { minWithdrawal: 5000, paymentMethods: ["Bkash"], dailyAdLimit: 10 }; }
+        }
+        
+        function updateUI() {
+            if (!userData) return;
+            coinBalanceEl.textContent = userData.balance || 0;
+            walletCoinBalanceEl.textContent = userData.balance || 0;
+            
+            document.getElementById('profile-name').textContent = userData.name || 'User';
+            document.getElementById('profile-initial').textContent = (userData.name || 'U').charAt(0).toUpperCase();
+            document.getElementById('profile-email').textContent = userData.email;
+            document.getElementById('profile-uid').textContent = userData.uid?.substring(0, 6) + '..';
+            document.getElementById('referral-code').textContent = userData.referralCode || '...';
+            
+            document.getElementById('min-withdrawal-info').textContent = `Min: ${appConfig.minWithdrawal}`;
+            document.getElementById('coin-value-info').textContent = `Rate: ${appConfig.coinValueCoins} = ৳${appConfig.coinValueInr}`;
+            
+            // Populate payment methods once
+            if(withdrawMethodSelect.children.length <= 1) {
+                (appConfig.paymentMethods || []).forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m; opt.textContent = m;
+                    withdrawMethodSelect.appendChild(opt);
+                });
+            }
+            updateAdsLeftCount();
+        }
+
+        function updateAdsLeftCount() {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastAdWatchDate !== today) userData.dailyAdCount = 0;
+            const left = Math.max(0, (appConfig.dailyAdLimit || 10) - (userData.dailyAdCount || 0));
+            document.getElementById('ads-left-count').textContent = left;
+        }
+
+        // Navigation
+        window.navigateTo = function(pageId) {
+            document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if(target) target.classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active');
+                if(l.dataset.page === pageId) l.classList.add('active');
+            });
+            
+            window.scrollTo(0,0);
+            if(window.lucide) window.lucide.createIcons();
+            if(pageId === 'notifications-page') loadNotifications();
+            if(pageId === 'wallet-page') loadWithdrawalHistory();
+        }
+
+        function showMainPage(pageId) {
+            document.querySelectorAll('.main-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Actions
+        async function handleAuth(isSignup) {
+            const emailId = isSignup ? 'signup-email' : 'login-email';
+            const passId = isSignup ? 'signup-password' : 'login-password';
+            const email = document.getElementById(emailId).value;
+            const password = document.getElementById(passId).value;
+            
+            if(!email || !password) return showAlert("Please fill all fields");
+            
+            toggleLoader(true);
+            try {
+                if(isSignup) {
+                    const name = document.getElementById('signup-name').value;
+                    if(!name) throw new Error("Name required");
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    // User doc created in AuthStateChange handler or here to be safe
+                    // But we handle it in state change to avoid duplication logic
+                    await updateDoc(doc(db, "users", cred.user.uid), { name: name }); // Update name just in case
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch(e) {
+                console.log(e);
+                showAlert(e.message.replace("Firebase: ", ""));
+                toggleLoader(false);
+            }
+        }
+
+        async function handleWithdrawal() {
+            const amount = parseInt(document.getElementById('withdraw-amount').value);
+            const method = document.getElementById('withdraw-method').value;
+            const detailInput = document.getElementById('payment-detail-input');
+            const details = detailInput ? detailInput.value : '';
+
+            if(!amount || amount < appConfig.minWithdrawal) return showAlert(`Min withdrawal: ${appConfig.minWithdrawal}`);
+            if(amount > userData.balance) return showAlert("Insufficient coins");
+            if(!method || !details) return showAlert("Provide payment details");
+
+            toggleLoader(true);
+            try {
+                await updateDoc(doc(db, "users", currentUser.uid), { balance: userData.balance - amount });
+                userData.balance -= amount;
+                
+                await addDoc(collection(db, "withdrawals"), {
+                    userId: currentUser.uid,
+                    amount, method, paymentDetail: details,
+                    status: "pending", requestedAt: serverTimestamp()
+                });
+                
+                showAlert("Withdrawal requested!");
+                document.getElementById('withdraw-amount').value = '';
+                if(detailInput) detailInput.value = '';
+                updateUI();
+                loadWithdrawalHistory();
+            } catch(e) {
+                showAlert("Error processing request");
+                // Rollback balance if needed in robust app
+            } finally { toggleLoader(false); }
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            document.getElementById('login-btn').onclick = () => handleAuth(false);
+            document.getElementById('signup-btn').onclick = () => handleAuth(true);
+            document.getElementById('logout-btn').onclick = () => signOut(auth);
+            
+            document.getElementById('show-signup').onclick = (e) => { e.preventDefault(); document.getElementById('login-view').classList.add('hidden'); document.getElementById('signup-view').classList.remove('hidden'); };
+            document.getElementById('show-login').onclick = (e) => { e.preventDefault(); document.getElementById('signup-view').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden'); };
+
+            document.querySelectorAll('.nav-link').forEach(l => l.onclick = (e) => { e.preventDefault(); window.navigateTo(l.dataset.page); });
+            
+            document.getElementById('withdraw-btn').onclick = handleWithdrawal;
+            document.getElementById('home-withdraw-btn').onclick = () => window.navigateTo('wallet-page');
+            document.getElementById('notification-bell').onclick = () => window.navigateTo('notifications-page');
+            
+            document.getElementById('share-btn').onclick = () => {
+                const txt = `Use code: ${userData.referralCode} to join CashReward!`;
+                if(navigator.share) navigator.share({title:'CashReward', text:txt}).catch(()=>{});
+                else { navigator.clipboard.writeText(txt); showAlert("Code Copied!"); }
+            };
+
+            document.getElementById('copy-code-btn').onclick = () => {
+                navigator.clipboard.writeText(userData.referralCode);
+                showAlert("Copied to clipboard!");
+            };
+
+            document.getElementById('apply-referral-btn').onclick = async () => {
+                if(userData.referredBy) return showAlert("Already used a code");
+                const code = document.getElementById('enter-referral-code').value.trim().toUpperCase();
+                if(code === userData.referralCode || !code) return showAlert("Invalid code");
+                
+                toggleLoader(true);
+                try {
+                    const q = query(collection(db,"users"), where("referralCode","==",code));
+                    const snap = await getDocs(q);
+                    if(!snap.empty) {
+                        const refId = snap.docs[0].id;
+                        await updateDoc(doc(db,"users",refId), { balance: (snap.docs[0].data().balance||0)+100 });
+                        await updateDoc(doc(db,"users",currentUser.uid), { balance: userData.balance+50, referredBy: code });
+                        userData.balance += 50; userData.referredBy = code;
+                        updateUI();
+                        showAlert("Bonus Received!");
+                    } else showAlert("Code not found");
+                } catch(e) { showAlert("Error applying code"); }
+                finally { toggleLoader(false); }
+            };
+
+            withdrawMethodSelect.onchange = () => {
+                const val = withdrawMethodSelect.value;
+                const container = document.getElementById('payment-details-container');
+                if(!val) return container.innerHTML = '';
+                container.innerHTML = `<input id="payment-detail-input" type="number" placeholder="Enter ${val} Number" class="w-full p-3 rounded-xl input-field mt-1 animate-fadeIn">`;
+            };
+        }
+        
+        // Notifications & History
+        async function checkNewNotifications() {
+            if(!userData?.lastNotificationCheck) return;
+            try {
+                // Simplified check to avoid index errors initially
+                const q = query(collection(db, "notifications"), limit(1)); 
+                // In production, use "where createdAt > lastCheck" but ensure Index exists
+                const snap = await getDocs(q);
+                // Simple logic: if any notifications exist, show dot (refine logic with timestamps later)
+                if(!snap.empty) notificationDot.style.display = 'block';
+            } catch(e) {}
+        }
+
+        async function loadNotifications() {
+            const list = document.getElementById('notifications-list');
+            list.innerHTML = '<div class="text-center py-4"><div class="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-500 mx-auto"></div></div>';
+            notificationDot.style.display = 'none';
+            try {
+                const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(20));
+                const snap = await getDocs(q);
+                list.innerHTML = snap.empty ? '<p class="text-gray-500 text-center py-4">No new messages</p>' : '';
+                snap.forEach(d => {
+                    const m = d.data();
+                    list.innerHTML += `<div class="glass-card p-4 rounded-xl border-l-4 border-purple-500"><h3 class="font-bold">${m.title||'Notice'}</h3><p class="text-gray-300 text-sm mt-1">${m.message}</p></div>`;
+                });
+                await updateDoc(doc(db,"users",currentUser.uid), { lastNotificationCheck: serverTimestamp() });
+            } catch(e) { list.innerHTML = '<p class="text-red-400 text-center">Failed to load</p>'; }
+        }
+
+        async function loadWithdrawalHistory() {
+            const list = document.getElementById('withdrawal-history-list');
+            list.innerHTML = '<div class="text-center py-4 text-gray-400">Loading...</div>';
+            try {
+                const q = query(collection(db, "withdrawals"), where("userId", "==", currentUser.uid), orderBy("requestedAt", "desc"), limit(15));
+                const snap = await getDocs(q);
+                list.innerHTML = snap.empty ? '<p class="text-gray-500 text-center py-4">No history yet</p>' : '';
+                snap.forEach(d => {
+                    const r = d.data();
+                    const statusColor = r.status==='paid'?'text-green-400':(r.status==='rejected'?'text-red-400':'text-yellow-400');
+                    list.innerHTML += `<div class="glass-card p-3 rounded-xl flex justify-between items-center"><div><p class="font-bold">${r.amount} Coins</p><p class="text-xs text-gray-500">${r.method} • ${r.requestedAt?.toDate().toLocaleDateString()||''}</p></div><span class="${statusColor} text-sm font-bold capitalize bg-white/5 px-2 py-1 rounded">${r.status}</span></div>`;
+                });
+            } catch(e) { 
+                console.log(e);
+                list.innerHTML = '<p class="text-gray-500 text-center text-sm">Create Index in Firestore Console</p>'; 
+            }
+        }
+
+        // Ads Logic
+        window.claimReward = async function(type) {
+            if(!currentUser) return showAlert("Login required");
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (userData.lastAdWatchDate !== today) {
+                await updateDoc(doc(db,"users",currentUser.uid), { dailyAdCount: 0, lastAdWatchDate: today });
+                userData.dailyAdCount = 0; userData.lastAdWatchDate = today;
+            }
+
+            if(userData.dailyAdCount >= (appConfig.dailyAdLimit||15)) return showAlert("Daily limit reached");
+
+            // AdBlock Check & Execution
+            if (typeof window.show_10379432 !== 'function') {
+                return showAlert("Ad loading failed. Turn off AdBlocker.");
+            }
+
+            toggleLoader(true);
+            try {
+                // Simulate promise for ad
+                await new Promise(async (resolve) => {
+                     try {
+                        // Attempt to show ad
+                        let adResult = type === 'popup' ? window.show_10379432('pop') : window.show_10379432();
+                        if(adResult && typeof adResult.then === 'function') await adResult;
+                        else await new Promise(r => setTimeout(r, 2000)); // Fallback time
+                     } catch(e) { console.log("Ad skipped/closed"); }
+                     resolve();
+                });
+
+                const amt = type === 'miniApp' || type === 'inApp' ? 100 : 50;
+                const newBal = (userData.balance||0) + amt;
+                const newCount = (userData.dailyAdCount||0) + 1;
+                
+                await updateDoc(doc(db,"users",currentUser.uid), { balance: newBal, dailyAdCount: newCount });
+                userData.balance = newBal; userData.dailyAdCount = newCount;
+                
+                updateUI();
+                showAlert(`Reward: +${amt} Coins!`);
+            } catch(e) { showAlert("Error claiming reward"); }
+            finally { toggleLoader(false); }
+        }
+
+        // Helpers
+        function toggleLoader(show) { document.getElementById('loader').style.display = show ? 'flex' : 'none'; }
+        window.showAlert = function(msg) {
+            document.getElementById('alert-message').textContent = msg;
+            document.getElementById('custom-alert').classList.remove('hidden');
+            const btn = document.getElementById('alert-ok-btn');
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            newBtn.onclick = () => document.getElementById('custom-alert').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
